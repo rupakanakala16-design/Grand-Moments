@@ -540,7 +540,14 @@ export function AvailabilityCalendar({
                         }`}
                       >
                         <span className="leading-none">{cell.day}</span>
-                        {isToday && (
+                        {isBlocked && cell.info?.blockType === "Holiday" && (
+                          <span
+                            className="mt-1 w-1.5 h-1.5 rounded-full bg-[#7A5C27]/75"
+                            title={cell.info.blockedReason || "Holiday"}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {isToday && !(isBlocked && cell.info?.blockType === "Holiday") && (
                           <span
                             className="mt-1 w-1.5 h-1.5 rounded-full bg-[#30251E]"
                             title="Today"

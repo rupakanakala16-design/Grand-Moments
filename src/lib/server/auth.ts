@@ -96,6 +96,17 @@ export function clearSessionCookie(
   });
 }
 
+export function getAuthEnvStatus() {
+  return {
+    isProduction: process.env.NODE_ENV === "production",
+    isVercel: process.env.VERCEL === "1",
+    hasSessionSecret: Boolean(process.env.AUTH_SESSION_SECRET?.trim()),
+    hasSupabaseUrl: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()),
+    hasSupabaseAnonKey: Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()),
+    hasSupabaseServiceKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
+  };
+}
+
 export async function requireAuth(
   request: Request
 ): Promise<{ session: SessionPayload } | { error: NextResponse }> {

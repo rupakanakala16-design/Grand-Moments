@@ -7,6 +7,7 @@ import {
   Search,
   Lock,
   Trash2,
+  Pencil,
   X,
   Phone,
   Users,
@@ -546,9 +547,10 @@ export default function OwnerCalendarPage() {
                         {blks.slice(0, 1).map((bl) => (
                           <div
                             key={bl.id}
-                            className="rounded bg-[#FFFFFF]/70 px-1.5 py-0.5 text-[9.5px] text-[#555] truncate"
+                            className="rounded bg-[#FFFFFF]/80 px-1.5 py-0.5 text-[9.5px] text-[#555] truncate"
+                            title={`${bl.blockType}: ${bl.reason}`}
                           >
-                            Blocked
+                            {bl.blockType === "Holiday" ? bl.reason : "Blocked"}
                           </div>
                         ))}
                         {evs.slice(0, 2).map((ev) => (
@@ -600,14 +602,32 @@ export default function OwnerCalendarPage() {
                       <p className="text-[11px] text-[#555]">{bl.hallName}</p>
                       <p className="text-[11px] text-[#777]">{bl.reason}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleUnblock(bl.id)}
-                      className="p-2 rounded-full hover:bg-[#FFFFFF] text-[#7A4458] cursor-pointer"
-                      aria-label="Remove block"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBlockHallId(bl.hallId);
+                          setBlockDateKey(bl.dateKey);
+                          setBlockType(bl.blockType);
+                          setBlockReason(bl.reason);
+                          setBlockModalOpen(true);
+                        }}
+                        className="p-2 rounded-full hover:bg-[#FFFFFF] text-[#7A5C27] cursor-pointer"
+                        aria-label="Edit holiday or block"
+                        title="Edit holiday or block"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleUnblock(bl.id)}
+                        className="p-2 rounded-full hover:bg-[#FFFFFF] text-[#7A4458] cursor-pointer"
+                        aria-label="Remove block"
+                        title="Remove holiday or block"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

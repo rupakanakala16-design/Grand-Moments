@@ -10,6 +10,7 @@ import type {
   EnrichedBooking,
   HallBookingRecord,
   BookingPaymentRecord,
+  BookingCustomerRecord,
 } from "@/lib/types";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
@@ -216,7 +217,7 @@ export function buildSeedDatabase(): GrandMomentsDatabase {
   ];
 
   // Booking Customers
-  const bookingCustomers = [
+  const bookingCustomers: BookingCustomerRecord[] = [
     {
       id: "bcust-ananya",
       userId: cust1Id,
@@ -275,7 +276,7 @@ export function buildSeedDatabase(): GrandMomentsDatabase {
       slotId: "slot-full-day",
       eventName: "Naidu Family Royal Wedding",
       eventType: "Wedding",
-      eventDate: addDaysKey(today, 3),
+      eventDate: "2027-02-02",
       startMinute: 9 * 60,
       endMinute: 22 * 60,
       slotLabel: "Full Day (9 AM – 10 PM)",
@@ -300,7 +301,7 @@ export function buildSeedDatabase(): GrandMomentsDatabase {
       slotId: "slot-morning",
       eventName: "Karthik & Ananya Muhurtham",
       eventType: "Wedding",
-      eventDate: addDaysKey(today, 6),
+      eventDate: "2027-02-05",
       startMinute: 9 * 60,
       endMinute: 13 * 60,
       slotLabel: "Morning (9 AM – 1 PM)",
@@ -375,7 +376,7 @@ export function buildSeedDatabase(): GrandMomentsDatabase {
       slotId: "slot-evening",
       eventName: "Starlit Sangeet Night",
       eventType: "Wedding Reception",
-      eventDate: addDaysKey(today, 12),
+      eventDate: "2027-02-11",
       startMinute: 18 * 60,
       endMinute: 22 * 60,
       slotLabel: "Evening (6 PM – 10 PM)",
@@ -393,27 +394,124 @@ export function buildSeedDatabase(): GrandMomentsDatabase {
     },
   ];
 
-  // Blocked Dates (Owner Holiday / Maintenance — shows LIGHT GREY #ECECEC)
-  const blockedDates = [
-    {
-      id: "blk-demo-1",
-      hallId: "hall-grand-palace-hall",
-      dateKey: addDaysKey(today, 8),
-      reason: "Annual Chandelier & Acoustic Maintenance",
-      blockType: "Maintenance" as const,
-      createdBy: ownerId,
-      createdAt: nowIso,
-    },
-    {
-      id: "blk-demo-2",
-      hallId: "hall-royal-celebration-hall",
-      dateKey: addDaysKey(today, 5),
-      reason: "Public Holiday — Venue Closed",
-      blockType: "Holiday" as const,
-      createdBy: ownerId,
-      createdAt: nowIso,
-    },
+  // Extra realistic demo customers for January 2027 bookings
+  const extraCustomers = [
+    { id: "bcust-kavya", userId: null, fullName: "Kavya & Siddharth Verma", phone: "+91 98491 22334", email: "kavya.verma@example.com", notes: "Prefers champagne & ivory floral stage.", createdAt: nowIso, updatedAt: nowIso },
+    { id: "bcust-suresh", userId: null, fullName: "Suresh Babu & Family", phone: "+91 99482 55667", email: "suresh.babu@example.com", notes: "Traditional South Indian wedding feast.", createdAt: nowIso, updatedAt: nowIso },
+    { id: "bcust-meera", userId: null, fullName: "Meera & Aditya Kulkarni", phone: "+91 97014 88990", email: "meera.k@example.com", notes: "Engagement reception with warm amber lighting.", createdAt: nowIso, updatedAt: nowIso },
+    { id: "bcust-venkat", userId: null, fullName: "Dr. Venkat Rao", phone: "+91 98660 33412", email: "venkat.rao@example.com", notes: "25th wedding anniversary gala dinner.", createdAt: nowIso, updatedAt: nowIso },
+    { id: "bcust-priya", userId: null, fullName: "Priya & Nikhil Deshmukh", phone: "+91 98485 77112", email: "priya.d@example.com", notes: "Grand evening reception with live acoustic trio.", createdAt: nowIso, updatedAt: nowIso },
+    { id: "bcust-harish", userId: null, fullName: "Harish & Divya Prasad", phone: "+91 99850 66221", email: "harish.prasad@example.com", notes: "First birthday celebration with dessert lounge.", createdAt: nowIso, updatedAt: nowIso },
+    { id: "bcust-lakshmi", userId: null, fullName: "Lakshmi Narayana Family", phone: "+91 97033 19002", email: "lakshmi.n@example.com", notes: "Traditional morning muhurtham & banana-leaf dining.", createdAt: nowIso, updatedAt: nowIso },
   ];
+  bookingCustomers.push(...extraCustomers);
+
+  // January 2027 realistic demo bookings (exact non-overlapping schedule per hall & date!)
+  // Grand Palace Hall matches the full January 2027 showcase distribution:
+  //   Booked (Gold):        Jan 2, 6, 9, 13, 18, 22, 25, 29 (Full Day 9 AM–10 PM)
+  //   Partial (Rose Gold):  Jan 1, 4, 8, 11, 16, 20, 23, 28, 31 (Morning/Afternoon/Evening)
+  //   Holidays (Light Grey): Jan 14 (Makar Sankranti), Jan 15 (Pongal / Kanuma), Jan 26 (Republic Day)
+  //   Available (Silver):   Jan 3, 5, 7, 10, 12, 17, 19, 21, 24, 27, 30
+  const jan2027Bookings: Array<{
+    id: string;
+    ref: string;
+    hallId: string;
+    customerId: string;
+    userId: string;
+    slotId: string;
+    eventName: string;
+    eventType: string;
+    eventDate: string;
+    start: number;
+    end: number;
+    slotLabel: string;
+    guests: number;
+    status: "Confirmed" | "Pending";
+    total: number;
+    paid: number;
+    notes: string;
+  }> = [
+    // --- GRAND PALACE HALL (exact 31-day January 2027 showcase) ---
+    { id: "bk-jan-gp-01", ref: "GM-270111", hallId: "hall-grand-palace-hall", customerId: "bcust-venkat", userId: cust1Id, slotId: "slot-evening", eventName: "New Year Anniversary Soiree", eventType: "Anniversary", eventDate: "2027-01-01", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 650, status: "Confirmed", total: 90000, paid: 90000, notes: "Demo January 2027 booking — Morning & Afternoon remain open." },
+    { id: "bk-jan-gp-02", ref: "GM-270112", hallId: "hall-grand-palace-hall", customerId: "bcust-kavya", userId: cust2Id, slotId: "slot-full-day", eventName: "Verma Royal Wedding & Reception", eventType: "Wedding", eventDate: "2027-01-02", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1450, status: "Confirmed", total: 150000, paid: 100000, notes: "Full-day reservation — blocks all overlapping sessions." },
+    { id: "bk-jan-gp-04", ref: "GM-270114", hallId: "hall-grand-palace-hall", customerId: "bcust-meera", userId: cust1Id, slotId: "slot-morning", eventName: "Kulkarni Engagement Ceremony", eventType: "Engagement", eventDate: "2027-01-04", start: 9 * 60, end: 13 * 60, slotLabel: "Morning (9 AM – 1 PM)", guests: 520, status: "Confirmed", total: 66000, paid: 30000, notes: "Ring ceremony with pastel floral stage." },
+    { id: "bk-jan-gp-06", ref: "GM-270116", hallId: "hall-grand-palace-hall", customerId: "bcust-suresh", userId: cust2Id, slotId: "slot-full-day", eventName: "Suresh Babu Family Grand Wedding", eventType: "Wedding", eventDate: "2027-01-06", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1380, status: "Confirmed", total: 150000, paid: 75000, notes: "Full-day wedding with traditional dining wing." },
+    { id: "bk-jan-gp-08", ref: "GM-270118", hallId: "hall-grand-palace-hall", customerId: "bcust-harish", userId: cust1Id, slotId: "slot-afternoon", eventName: "Aarohi Milestone Birthday", eventType: "Birthday", eventDate: "2027-01-08", start: 13 * 60, end: 17 * 60, slotLabel: "Afternoon (1 PM – 5 PM)", guests: 420, status: "Confirmed", total: 66000, paid: 66000, notes: "Pastel birthday banquet & live dessert counter." },
+    { id: "bk-jan-gp-09", ref: "GM-270119", hallId: "hall-grand-palace-hall", customerId: "bcust-priya", userId: cust2Id, slotId: "slot-full-day", eventName: "Deshmukh Wedding & Gala Reception", eventType: "Wedding", eventDate: "2027-01-09", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1500, status: "Confirmed", total: 150000, paid: 150000, notes: "Full-day chandelier ballroom takeover." },
+    { id: "bk-jan-gp-11", ref: "GM-270121", hallId: "hall-grand-palace-hall", customerId: "bcust-lakshmi", userId: cust1Id, slotId: "slot-morning", eventName: "Lakshmi Narayana Muhurtham", eventType: "Wedding", eventDate: "2027-01-11", start: 9 * 60, end: 13 * 60, slotLabel: "Morning (9 AM – 1 PM)", guests: 780, status: "Confirmed", total: 66000, paid: 35000, notes: "Traditional morning wedding — Evening stays open." },
+    { id: "bk-jan-gp-13", ref: "GM-270123", hallId: "hall-grand-palace-hall", customerId: "bcust-ramesh", userId: cust2Id, slotId: "slot-full-day", eventName: "Pre-Sankranti Royal Wedding", eventType: "Wedding", eventDate: "2027-01-13", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1320, status: "Confirmed", total: 150000, paid: 90000, notes: "Full-day festive celebration & banquet." },
+    { id: "bk-jan-gp-16", ref: "GM-270126", hallId: "hall-grand-palace-hall", customerId: "bcust-ananya", userId: cust1Id, slotId: "slot-evening", eventName: "Ananya & Karthik Reception", eventType: "Reception", eventDate: "2027-01-16", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 920, status: "Confirmed", total: 90000, paid: 45000, notes: "Post-Sankranti grand evening reception." },
+    { id: "bk-jan-gp-18", ref: "GM-270128", hallId: "hall-grand-palace-hall", customerId: "bcust-kavya", userId: cust2Id, slotId: "slot-full-day", eventName: "Grand Winter Muhurtham Gala", eventType: "Wedding", eventDate: "2027-01-18", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1400, status: "Confirmed", total: 150000, paid: 120000, notes: "Full-day wedding celebration." },
+    { id: "bk-jan-gp-20", ref: "GM-270130", hallId: "hall-grand-palace-hall", customerId: "bcust-venkat", userId: cust1Id, slotId: "slot-evening", eventName: "Silver Jubilee Anniversary Dinner", eventType: "Anniversary", eventDate: "2027-01-20", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 480, status: "Confirmed", total: 90000, paid: 40000, notes: "Candlelit imperial table styling." },
+    { id: "bk-jan-gp-22", ref: "GM-270132", hallId: "hall-grand-palace-hall", customerId: "bcust-suresh", userId: cust2Id, slotId: "slot-full-day", eventName: "Rao Lineage Royal Wedding", eventType: "Wedding", eventDate: "2027-01-22", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1480, status: "Confirmed", total: 150000, paid: 150000, notes: "Full-day booking with bridal suites." },
+    { id: "bk-jan-gp-23", ref: "GM-270133", hallId: "hall-grand-palace-hall", customerId: "bcust-meera", userId: cust1Id, slotId: "slot-morning", eventName: "Meera & Aditya Reception Brunch", eventType: "Reception", eventDate: "2027-01-23", start: 9 * 60, end: 13 * 60, slotLabel: "Morning (9 AM – 1 PM)", guests: 620, status: "Pending", total: 66000, paid: 0, notes: "Pending approval — Afternoon & Evening remain open." },
+    { id: "bk-jan-gp-25", ref: "GM-270135", hallId: "hall-grand-palace-hall", customerId: "bcust-priya", userId: cust2Id, slotId: "slot-full-day", eventName: "Heritage Palace Full-Day Wedding", eventType: "Wedding", eventDate: "2027-01-25", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1350, status: "Confirmed", total: 150000, paid: 80000, notes: "Full-day booking before Republic Day." },
+    { id: "bk-jan-gp-28", ref: "GM-270138", hallId: "hall-grand-palace-hall", customerId: "bcust-harish", userId: cust1Id, slotId: "slot-afternoon", eventName: "Prasad Family Birthday Celebration", eventType: "Birthday", eventDate: "2027-01-28", start: 13 * 60, end: 17 * 60, slotLabel: "Afternoon (1 PM – 5 PM)", guests: 380, status: "Confirmed", total: 66000, paid: 33000, notes: "Evening session remains open." },
+    { id: "bk-jan-gp-29", ref: "GM-270139", hallId: "hall-grand-palace-hall", customerId: "bcust-lakshmi", userId: cust2Id, slotId: "slot-full-day", eventName: "Grand Finale January Wedding", eventType: "Wedding", eventDate: "2027-01-29", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1420, status: "Confirmed", total: 150000, paid: 100000, notes: "Full-day booking with valet service." },
+    { id: "bk-jan-gp-31", ref: "GM-270141", hallId: "hall-grand-palace-hall", customerId: "bcust-ananya", userId: cust1Id, slotId: "slot-evening", eventName: "Month-End Engagement Gala", eventType: "Engagement", eventDate: "2027-01-31", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 560, status: "Confirmed", total: 90000, paid: 45000, notes: "Evening session reserved; Morning & Afternoon open." },
+
+    // --- DISTRIBUTED ACROSS OTHER 5 HALLS (zero overlaps!) ---
+    { id: "bk-jan-rc-02", ref: "GM-270202", hallId: "hall-royal-celebration-hall", customerId: "bcust-lakshmi", userId: cust1Id, slotId: "slot-morning", eventName: "Golden Mandapam Muhurtham", eventType: "Wedding", eventDate: "2027-01-02", start: 9 * 60, end: 13 * 60, slotLabel: "Morning (9 AM – 1 PM)", guests: 820, status: "Confirmed", total: 47000, paid: 25000, notes: "Traditional jasmine temple stage." },
+    { id: "bk-jan-rc-09", ref: "GM-270209", hallId: "hall-royal-celebration-hall", customerId: "bcust-suresh", userId: cust2Id, slotId: "slot-full-day", eventName: "Sankranti Season Wedding", eventType: "Wedding", eventDate: "2027-01-09", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 960, status: "Confirmed", total: 106500, paid: 50000, notes: "Full-day sacred mandapam." },
+    { id: "bk-jan-rc-20", ref: "GM-270220", hallId: "hall-royal-celebration-hall", customerId: "bcust-kavya", userId: cust1Id, slotId: "slot-evening", eventName: "Traditional Engagement Evening", eventType: "Engagement", eventDate: "2027-01-20", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 650, status: "Confirmed", total: 64000, paid: 32000, notes: "Carved pillars with rose garlands." },
+    { id: "bk-jan-cb-04", ref: "GM-270304", hallId: "hall-crystal-banquet-hall", customerId: "bcust-harish", userId: cust1Id, slotId: "slot-evening", eventName: "Diya 50th Birthday Gala", eventType: "Birthday", eventDate: "2027-01-04", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 360, status: "Confirmed", total: 37500, paid: 37500, notes: "Champagne satin round tables." },
+    { id: "bk-jan-cb-16", ref: "GM-270316", hallId: "hall-crystal-banquet-hall", customerId: "bcust-venkat", userId: cust2Id, slotId: "slot-full-day", eventName: "Golden Anniversary Banquet", eventType: "Anniversary", eventDate: "2027-01-16", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 470, status: "Confirmed", total: 62500, paid: 40000, notes: "Full-day family reunion & banquet." },
+    { id: "bk-jan-ec-08", ref: "GM-270408", hallId: "hall-emerald-convention-hall", customerId: "bcust-priya", userId: cust2Id, slotId: "slot-full-day", eventName: "Coastal Annual Leadership Summit", eventType: "Corporate Event", eventDate: "2027-01-08", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 1650, status: "Confirmed", total: 187500, paid: 100000, notes: "Column-free keynote auditorium & buffet." },
+    { id: "bk-jan-ec-22", ref: "GM-270422", hallId: "hall-emerald-convention-hall", customerId: "bcust-ramesh", userId: cust2Id, slotId: "slot-evening", eventName: "Vizag Grand Wedding Reception", eventType: "Reception", eventDate: "2027-01-22", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 1800, status: "Confirmed", total: 112500, paid: 60000, notes: "Emerald stage & VIP lounge." },
+    { id: "bk-jan-pm-06", ref: "GM-270506", hallId: "hall-pearl-mini-hall", customerId: "bcust-meera", userId: cust1Id, slotId: "slot-afternoon", eventName: "Vihaan Cradle Ceremony", eventType: "Naming Ceremony", eventDate: "2027-01-06", start: 13 * 60, end: 17 * 60, slotLabel: "Afternoon (1 PM – 5 PM)", guests: 190, status: "Confirmed", total: 14000, paid: 14000, notes: "Antique wooden swing with jasmine." },
+    { id: "bk-jan-pm-18", ref: "GM-270518", hallId: "hall-pearl-mini-hall", customerId: "bcust-harish", userId: cust1Id, slotId: "slot-full-day", eventName: "Intimate Family Anniversary", eventType: "Anniversary", eventDate: "2027-01-18", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 240, status: "Confirmed", total: 31500, paid: 20000, notes: "Full-day boutique hold." },
+    { id: "bk-jan-rg-11", ref: "GM-270611", hallId: "hall-royal-garden-venue", customerId: "bcust-kavya", userId: cust2Id, slotId: "slot-evening", eventName: "Twilight Fairy-Light Reception", eventType: "Reception", eventDate: "2027-01-11", start: 18 * 60, end: 22 * 60, slotLabel: "Evening (6 PM – 10 PM)", guests: 680, status: "Confirmed", total: 71500, paid: 40000, notes: "Open-air floral canopy & live grills." },
+    { id: "bk-jan-rg-25", ref: "GM-270625", hallId: "hall-royal-garden-venue", customerId: "bcust-priya", userId: cust2Id, slotId: "slot-full-day", eventName: "Royal Lawn Destination Wedding", eventType: "Wedding", eventDate: "2027-01-25", start: 9 * 60, end: 22 * 60, slotLabel: "Full Day (9 AM – 10 PM)", guests: 760, status: "Confirmed", total: 119000, paid: 75000, notes: "Full lawn access with rain-backup lounge." },
+  ];
+
+  for (const j of jan2027Bookings) {
+    const pending = Math.max(0, j.total - j.paid);
+    const payStatus =
+      j.paid >= j.total ? ("Paid" as const) : j.paid > 0 ? ("Partial" as const) : ("Unpaid" as const);
+    hallBookings.push({
+      id: j.id,
+      bookingRef: j.ref,
+      hallId: j.hallId,
+      customerId: j.customerId,
+      userId: j.userId,
+      slotId: j.slotId,
+      eventName: j.eventName,
+      eventType: j.eventType,
+      eventDate: j.eventDate,
+      startMinute: j.start,
+      endMinute: j.end,
+      slotLabel: j.slotLabel,
+      guestCount: j.guests,
+      status: j.status,
+      holdExpiresAt: null,
+      totalAmount: j.total,
+      advanceAmount: Math.round(j.total * 0.25),
+      paidAmount: j.paid,
+      pendingAmount: pending,
+      paymentStatus: payStatus,
+      notes: j.notes,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    });
+  }
+
+  // Blocked Dates (Owner-editable Holidays & Maintenance — shows LIGHT GREY #ECECEC)
+  const janHolidays = [
+    { dateKey: "2027-01-14", reason: "Makar Sankranti", blockType: "Holiday" as const },
+    { dateKey: "2027-01-15", reason: "Pongal / Kanuma", blockType: "Holiday" as const },
+    { dateKey: "2027-01-26", reason: "Republic Day", blockType: "Holiday" as const },
+  ];
+  const blockedDates = functionHalls.flatMap((h) =>
+    janHolidays.map((hol) => ({
+      id: `blk-${h.slug}-${hol.dateKey}`,
+      hallId: h.id,
+      dateKey: hol.dateKey,
+      reason: hol.reason,
+      blockType: hol.blockType,
+      createdBy: ownerId,
+      createdAt: nowIso,
+    }))
+  );
 
   // Sample Payments (explicitly flagged isDemo: true)
   const bookingPayments: BookingPaymentRecord[] = [
@@ -509,6 +607,27 @@ export function buildSeedDatabase(): GrandMomentsDatabase {
     },
   ];
 
+  // Add verified DEMO payments matching paid amounts on January 2027 sample bookings
+  for (const j of jan2027Bookings) {
+    if (j.paid > 0) {
+      bookingPayments.push({
+        id: `pay-${j.id}`,
+        bookingId: j.id,
+        customerId: j.customerId,
+        amount: j.paid,
+        paymentType: j.paid >= j.total ? "Balance" : "Advance",
+        method: j.paid >= 90000 ? "Bank Transfer" : "UPI",
+        referenceNo: `DEMO-${j.ref}`,
+        status: "Verified",
+        isDemo: true,
+        recordedBy: ownerId,
+        notes: `Illustrative demo payment for ${j.eventName}.`,
+        paidAt: nowIso,
+        createdAt: nowIso,
+      });
+    }
+  }
+
   // Audit Status History
   const bookingStatusHistory = hallBookings.map((b) => ({
     id: `hist-${b.id}`,
@@ -593,26 +712,67 @@ export function buildSeedDatabase(): GrandMomentsDatabase {
   };
 }
 
+export class StorageUnavailableError extends Error {
+  public readonly code: "STORAGE_READONLY" | "DB_ERROR";
+  constructor(code: "STORAGE_READONLY" | "DB_ERROR", message: string) {
+    super(message);
+    this.name = "StorageUnavailableError";
+    this.code = code;
+  }
+}
+
+function isReadOnlyFsError(err: unknown): boolean {
+  const code = (err as { code?: string } | null)?.code;
+  return code === "EROFS" || code === "EACCES" || code === "EPERM";
+}
+
 function ensureDbFile(): GrandMomentsDatabase {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(DB_PATH)) {
+      const seed = buildSeedDatabase();
+      fs.writeFileSync(DB_PATH, JSON.stringify(seed, null, 2), "utf8");
+      return seed;
+    }
+    const raw = fs.readFileSync(DB_PATH, "utf8");
+    const db = JSON.parse(raw) as GrandMomentsDatabase;
+    return db;
+  } catch (err) {
+    if (isReadOnlyFsError(err)) {
+      throw new StorageUnavailableError(
+        "STORAGE_READONLY",
+        "Local JSON storage (.data/grand-moments-db.json) cannot be created or written on a read-only serverless filesystem. Configure hosted Supabase PostgreSQL for production."
+      );
+    }
+    throw new StorageUnavailableError(
+      "DB_ERROR",
+      "Failed to read local transactional database."
+    );
   }
-  if (!fs.existsSync(DB_PATH)) {
-    const seed = buildSeedDatabase();
-    fs.writeFileSync(DB_PATH, JSON.stringify(seed, null, 2), "utf8");
-    return seed;
-  }
-  const raw = fs.readFileSync(DB_PATH, "utf8");
-  return JSON.parse(raw) as GrandMomentsDatabase;
 }
 
 function saveDbAtomic(db: GrandMomentsDatabase): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tmpPath = `${DB_PATH}.${makeId()}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), "utf8");
+    fs.renameSync(tmpPath, DB_PATH);
+  } catch (err) {
+    if (isReadOnlyFsError(err)) {
+      throw new StorageUnavailableError(
+        "STORAGE_READONLY",
+        "Local JSON storage is read-only in this serverless runtime. Configure hosted Supabase PostgreSQL for production."
+      );
+    }
+    throw new StorageUnavailableError(
+      "DB_ERROR",
+      "Failed to persist local transactional database."
+    );
   }
-  const tmpPath = `${DB_PATH}.${makeId()}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), "utf8");
-  fs.renameSync(tmpPath, DB_PATH);
 }
 
 /**
