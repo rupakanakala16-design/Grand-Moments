@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ✨ Grand Moments – Function Hall Booking Platform
 
-## Getting Started
+<p align="center">
+  <strong>🏛️ Discover. Celebrate. Create Beautiful Memories.</strong>
+</p>
 
-First, run the development server:
+A modern, elegant and interactive function hall booking platform designed to make planning weddings, receptions, engagements, birthdays and special celebrations easier.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Grand Moments provides two dedicated portals: a **Customer Portal** for discovering and booking venues and an **Owner Portal** for managing halls, bookings, availability, customers and payments.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🌟 Project Highlights
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- 🏛️ **Multiple Function Halls** – Explore different venues with photos, facilities, capacity and pricing.
+- 👤 **Customer Portal** – Register, sign in, explore venues and manage bookings.
+- 🔐 **Owner Portal** – Dedicated owner authentication and management dashboard.
+- 📅 **Smart Booking Calendar** – View availability and manage reservations.
+- 💛 **Metallic Calendar Theme** – Elegant champagne gold, rose gold pink and shiny silver.
+- 🎉 **Holiday Management** – Add, edit and manage holidays and blocked dates.
+- 🕒 **Flexible Time Slots** – Select suitable event sessions and durations.
+- 💳 **Payment Tracking** – Track advances, payments and outstanding balances.
+- 📊 **Owner Analytics** – View bookings, revenue and upcoming events.
+- 📱 **Responsive Design** – Designed for desktop, tablet and mobile.
+- ✨ **Premium UI** – Elegant typography, smooth animations and luxurious styling.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🎨 Calendar Availability System
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The calendar uses a premium metallic color theme to make availability easy to understand.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Color | Meaning |
+|---|---|
+| 🟡
